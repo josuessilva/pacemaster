@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>PaceMaster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1e1e1e;
+    --border: rgba(255,255,255,0.08);
+    --text: #f0f0f0;
+    --muted: #888;
+    --accent: #00e5a0;
+    --warn: #ffcc00;
+    --danger: #ff4444;
+    --ok: #00e5a0;
+  }
+
+  html, body {
+    height: 100%; width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    overflow: hidden;
+  }
+
+  #app {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    max-width: 420px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* ─── SCREENS ─── */
+  .screen { display: none; flex-direction: column; height: 100%; }
+  .screen.active { display: flex; }
+
+  /* ─── CONFIG SCREEN ─── */
+  #screen-config {
+    padding: 0;
+    overflow-y: auto;
+  }
+
+  .config-header {
+    padding: 56px 24px 32px;
+    background: linear-gradient(180deg, #0a0a0a 0%, transparent 100%);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+  }
+
+  .app-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .config-header h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .config-body { padding: 0 24px 40px; }
+
+  .field-group {
+    margin-bottom: 28px;
+  }
+
+  .field-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .pace-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+  }
+
+  .pace-input-row input[type="number"] {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 36px;
+    font-weight: 600;
+    width: 60px;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  .pace-input-row input[type="number"]::-webkit-outer-spin-button,
+  .pace-input-row input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+  }
+
+  .pace-sep {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1;
+  }
+
+  .pace-unit {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 0 12px;
+    letter-spacing: 1px;
+  }
+
+  .tolerance-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .tolerance-row input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    outline: none;
+  }
+
+  .tolerance-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: 3px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .tolerance-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--accent);
+    min-width: 40px;
+    text-align: right;
+  }
+
+  .alert-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .alert-opt {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: border-color 0.15s;
+    user-select: none;
+  }
+
+  .alert-opt.selected {
+    border-color: var(--accent);
+    background: rgba(0,229,160,0.06);
+  }
+
+  .alert-opt-icon {
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .alert-opt-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .alert-opt-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .checkbox-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    margin-left: auto;
+    flex-shrink: 0;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .alert-opt.selected .checkbox-dot {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .btn-start {
+    width: 100%;
+    padding: 18px;
+    background: var(--accent);
+    border: none;
+    border-radius: 14px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #000;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.15s, transform 0.1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-start:active { opacity: 0.85; transform: scale(0.98); }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 4px 0 28px;
+  }
+
+  /* ─── RUNNING SCREEN ─── */
+  #screen-run {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .run-bg {
+    position: absolute;
+    inset: 0;
+    transition: background 0.4s ease;
+  }
+
+  .run-bg.state-ok     { background: radial-gradient(ellipse at 50% 40%, rgba(0,229,160,0.12) 0%, transparent 70%); }
+  .run-bg.state-fast   { background: radial-gradient(ellipse at 50% 40%, rgba(255,204,0,0.12) 0%, transparent 70%); }
+  .run-bg.state-slow   { background: radial-gradient(ellipse at 50% 40%, rgba(255,68,68,0.12) 0%, transparent 70%); }
+  .run-bg.state-wait   { background: transparent; }
+
+  .run-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 52px 24px 16px;
+  }
+
+  .run-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .btn-stop {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: 'Barlow', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 14px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .run-main {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 24px;
+  }
+
+  .status-badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 32px;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .status-badge.state-ok   { background: rgba(0,229,160,0.15); color: var(--ok); }
+  .status-badge.state-fast { background: rgba(255,204,0,0.15); color: var(--warn); }
+  .status-badge.state-slow { background: rgba(255,68,68,0.15); color: var(--danger); }
+  .status-badge.state-wait { background: rgba(255,255,255,0.06); color: var(--muted); }
+
+  /* Arc SVG */
+  .arc-container {
+    position: relative;
+    width: 240px;
+    height: 240px;
+    margin-bottom: 24px;
+  }
+
+  .arc-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .arc-track {
+    fill: none;
+    stroke: rgba(255,255,255,0.06);
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+
+  .arc-fill {
+    fill: none;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 628;
+    stroke-dashoffset: 628;
+    transition: stroke-dashoffset 1s ease, stroke 0.4s ease;
+  }
+
+  .pace-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pace-big {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text);
+    letter-spacing: -1px;
+  }
+
+  .pace-big-unit {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+
+  .run-stats {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border-top: 1px solid var(--border);
+  }
+
+  .stat-cell {
+    background: var(--bg);
+    padding: 16px 12px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    display: block;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    margin-top: 4px;
+  }
+
+  .target-info {
+    position: relative;
+    z-index: 2;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+
+  .target-info-text {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.3px;
+  }
+
+  .target-info-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* Pulse animation for alerts */
+  @keyframes pulse-ring {
+    0%   { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.4); }
+  }
+
+  .pulse-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    animation: pulse-ring 1s ease-out infinite;
+  }
+
+  /* GPS waiting screen */
+  .gps-waiting {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 24px;
+    text-align: center;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .gps-spinner {
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  .gps-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .gps-sub {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    max-width: 280px;
+  }
+
+  .error-msg {
+    background: rgba(255,68,68,0.1);
+    border: 1px solid rgba(255,68,68,0.2);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--danger);
+    text-align: center;
+    margin: 0 24px 16px;
+    line-height: 1.4;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f5f5f5;
+      --surface: #ffffff;
+      --surface2: #ebebeb;
+      --border: rgba(0,0,0,0.1);
+      --text: #0a0a0a;
+      --muted: #666;
+    }
+    .run-bg.state-ok   { background: radial-gradient(ellipse at 50% 40%, rgba(0,180,120,0.08) 0%, transparent 70%); }
+    .run-bg.state-fast { background: radial-gradient(ellipse at 50% 40%, rgba(200,150,0,0.08) 0%, transparent 70%); }
+    .run-bg.state-slow { background: radial-gradient(ellipse at 50% 40%, rgba(220,50,50,0.08) 0%, transparent 70%); }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- CONFIG SCREEN -->
+  <div id="screen-config" class="screen active">
+    <div class="config-header">
+      <div class="app-logo">PaceMaster</div>
+      <h1>Configurar treino</h1>
+    </div>
+
+    <div class="config-body">
+
+      <div class="field-group">
+        <span class="field-label">Pace alvo</span>
+        <div class="pace-input-row">
+          <input type="number" id="pace-min" min="2" max="20" value="5" inputmode="numeric">
+          <span class="pace-sep">:</span>
+          <input type="number" id="pace-sec" min="0" max="59" value="30" inputmode="numeric">
+          <span class="pace-unit">min/km</span>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="field-group">
+        <span class="field-label">Tolerância (±segundos)</span>
+        <div class="tolerance-row">
+          <input type="range" id="tolerance" min="5" max="60" value="15" step="5">
+          <span class="tolerance-val" id="tolerance-display">±15s</span>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="field-group">
+        <span class="field-label">Tipo de alerta</span>
+        <div class="alert-options">
+          <div class="alert-opt selected" data-mode="sound">
+            <span class="alert-opt-icon">🔊</span>
+            <div>
+              <div class="alert-opt-label">Sonoro</div>
+              <div class="alert-opt-sub">Beep + voz</div>
+            </div>
+            <div class="checkbox-dot"></div>
+          </div>
+          <div class="alert-opt selected" data-mode="vibrate">
+            <span class="alert-opt-icon">📳</span>
+            <div>
+              <div class="alert-opt-label">Vibração</div>
+              <div class="alert-opt-sub">Padrão de pulso</div>
+            </div>
+            <div class="checkbox-dot"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="config-error" class="error-msg" style="display:none; margin: 0 0 16px;"></div>
+
+      <button class="btn-start" id="btn-start">Iniciar treino</button>
+    </div>
+  </div>
+
+  <!-- RUNNING SCREEN -->
+  <div id="screen-run" class="screen">
+    <div class="run-bg state-wait" id="run-bg"></div>
+
+    <div class="run-top">
+      <div class="run-logo">PaceMaster</div>
+      <button class="btn-stop" id="btn-stop">Parar</button>
+    </div>
+
+    <!-- GPS Waiting -->
+    <div class="gps-waiting" id="gps-waiting">
+      <div class="gps-spinner"></div>
+      <div class="gps-title">Aguardando GPS…</div>
+      <div class="gps-sub">Pode levar alguns segundos. Fique em área aberta para melhor sinal.</div>
+    </div>
+
+    <!-- Active tracking (hidden until GPS ready) -->
+    <div class="run-main" id="run-main" style="display:none;">
+      <div class="status-badge state-wait" id="status-badge">AGUARDANDO</div>
+
+      <div class="arc-container">
+        <svg class="arc-svg" viewBox="0 0 240 240">
+          <circle class="arc-track" cx="120" cy="120" r="100"/>
+          <circle class="arc-fill" id="arc-fill" cx="120" cy="120" r="100"/>
+        </svg>
+        <div class="pace-center">
+          <span class="pace-big" id="pace-display">—</span>
+          <span class="pace-big-unit">min / km</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="run-bottom" style="display:none;">
+      <div class="run-stats">
+        <div class="stat-cell">
+          <span class="stat-val" id="stat-dist">0.00</span>
+          <span class="stat-label">km</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-val" id="stat-time">00:00</span>
+          <span class="stat-label">tempo</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-val" id="stat-speed">0.0</span>
+          <span class="stat-label">km/h</span>
+        </div>
+      </div>
+
+      <div class="target-info">
+        <span class="target-info-text">Alvo</span>
+        <span class="target-info-val" id="target-display">—</span>
+        <span class="target-info-text">·</span>
+        <span class="target-info-text">Tolerância</span>
+        <span class="target-info-val" id="tol-display">—</span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+const state = {
+  targetPaceSec: 330,  // 5:30/km em segundos
+  toleranceSec: 15,
+  alertSound: true,
+  alertVibrate: true,
+  watchId: null,
+  startTime: null,
+  timerInterval: null,
+  distanceKm: 0,
+  lastPos: null,
+  currentPaceSec: null,
+  lastAlertState: null,
+  lastAlertTime: 0,
+};
+
+// ─── AUDIO ───────────────────────────────────────────────────────────────────
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function beep(freq, duration, vol = 0.4) {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = freq;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + duration);
+  } catch(e) {}
+}
+
+function alertFast() {
+  // 3 beeps rápidos agudos = "você está rápido demais"
+  beep(880, 0.12);
+  setTimeout(() => beep(880, 0.12), 160);
+  setTimeout(() => beep(880, 0.12), 320);
+}
+
+function alertSlow() {
+  // 2 beeps graves = "você está lento demais"
+  beep(330, 0.25);
+  setTimeout(() => beep(330, 0.25), 350);
+}
+
+function alertOk() {
+  // 1 beep suave = "voltou na zona"
+  beep(660, 0.2, 0.2);
+}
+
+function vibrate(pattern) {
+  if (state.alertVibrate && navigator.vibrate) navigator.vibrate(pattern);
+}
+
+// ─── PACE UTILS ──────────────────────────────────────────────────────────────
+function secToPaceStr(sec) {
+  if (!sec || sec <= 0 || !isFinite(sec)) return '—';
+  const m = Math.floor(sec / 60);
+  const s = Math.round(sec % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function speedToPace(speedKmh) {
+  if (!speedKmh || speedKmh < 0.5) return null;
+  return 3600 / speedKmh; // sec/km
+}
+
+function haversineKm(a, b) {
+  const R = 6371;
+  const dLat = (b.lat - a.lat) * Math.PI / 180;
+  const dLon = (b.lon - a.lon) * Math.PI / 180;
+  const x = Math.sin(dLat/2)**2 +
+    Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) *
+    Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1-x));
+}
+
+// Smoothing buffer
+const paceBuffer = [];
+const BUFFER_SIZE = 5;
+
+function smoothPace(val) {
+  paceBuffer.push(val);
+  if (paceBuffer.length > BUFFER_SIZE) paceBuffer.shift();
+  return paceBuffer.reduce((a, b) => a + b, 0) / paceBuffer.length;
+}
+
+// ─── CONFIG SCREEN ───────────────────────────────────────────────────────────
+const $paceMin    = document.getElementById('pace-min');
+const $paceSec    = document.getElementById('pace-sec');
+const $tolerance  = document.getElementById('tolerance');
+const $tolDisplay = document.getElementById('tolerance-display');
+const $btnStart   = document.getElementById('btn-start');
+const $configError= document.getElementById('config-error');
+
+$tolerance.addEventListener('input', () => {
+  $tolDisplay.textContent = `±${$tolerance.value}s`;
+});
+
+$paceSec.addEventListener('blur', () => {
+  let v = parseInt($paceSec.value) || 0;
+  if (v >= 60) { v = 59; }
+  if (v < 0)   { v = 0; }
+  $paceSec.value = v;
+});
+
+// Alert opt toggles
+document.querySelectorAll('.alert-opt').forEach(el => {
+  el.addEventListener('click', () => el.classList.toggle('selected'));
+});
+
+$btnStart.addEventListener('click', () => {
+  const m = parseInt($paceMin.value) || 0;
+  const s = parseInt($paceSec.value) || 0;
+  if (m < 2 || m > 20) {
+    showConfigError('Pace inválido. Use entre 2:00 e 20:00 min/km.');
+    return;
+  }
+  $configError.style.display = 'none';
+
+  state.targetPaceSec = m * 60 + s;
+  state.toleranceSec  = parseInt($tolerance.value);
+  state.alertSound    = document.querySelector('[data-mode="sound"]').classList.contains('selected');
+  state.alertVibrate  = document.querySelector('[data-mode="vibrate"]').classList.contains('selected');
+
+  startTracking();
+});
+
+function showConfigError(msg) {
+  $configError.textContent = msg;
+  $configError.style.display = 'block';
+}
+
+// ─── TRACKING ────────────────────────────────────────────────────────────────
+function startTracking() {
+  if (!navigator.geolocation) {
+    showConfigError('Geolocalização não suportada neste dispositivo.');
+    return;
+  }
+
+  // Reset
+  state.startTime = Date.now();
+  state.distanceKm = 0;
+  state.lastPos = null;
+  state.currentPaceSec = null;
+  state.lastAlertState = null;
+  state.lastAlertTime = 0;
+  paceBuffer.length = 0;
+
+  // Update target UI
+  document.getElementById('target-display').textContent = secToPaceStr(state.targetPaceSec);
+  document.getElementById('tol-display').textContent = `±${state.toleranceSec}s`;
+
+  showScreen('run');
+
+  // Start timer
+  state.timerInterval = setInterval(updateTimer, 1000);
+
+  // Unlock AudioContext on first user gesture (already happened via button)
+  try { getAudioCtx().resume(); } catch(e) {}
+
+  // GPS watch
+  state.watchId = navigator.geolocation.watchPosition(
+    onPosition,
+    onGpsError,
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 2000 }
+  );
+}
+
+function onPosition(pos) {
+  const { latitude: lat, longitude: lon, speed, accuracy } = pos.coords;
+
+  // Hide waiting, show main
+  document.getElementById('gps-waiting').style.display = 'none';
+  document.getElementById('run-main').style.display = 'flex';
+  document.getElementById('run-bottom').style.display = 'block';
+
+  const curr = { lat, lon, time: pos.timestamp };
+
+  // Distance
+  if (state.lastPos) {
+    const d = haversineKm(state.lastPos, curr);
+    if (accuracy < 30) state.distanceKm += d;
+  }
+  state.lastPos = curr;
+
+  // Pace from speed (m/s → km/h)
+  let paceRaw = null;
+  if (speed !== null && speed > 0.3) {
+    paceRaw = speedToPace(speed * 3.6);
+  }
+
+  if (paceRaw && paceRaw > 120 && paceRaw < 1200) {
+    state.currentPaceSec = smoothPace(paceRaw);
+  }
+
+  // Update distance display
+  document.getElementById('stat-dist').textContent = state.distanceKm.toFixed(2);
+  document.getElementById('stat-speed').textContent = speed ? (speed * 3.6).toFixed(1) : '0.0';
+
+  // Update UI
+  updatePaceUI();
+}
+
+function onGpsError(err) {
+  const msgs = {
+    1: 'Permissão de localização negada. Habilite nas configurações do dispositivo.',
+    2: 'GPS indisponível. Tente em área aberta.',
+    3: 'Tempo de espera do GPS esgotado.',
+  };
+  const gpsWait = document.getElementById('gps-waiting');
+  gpsWait.innerHTML = `
+    <div style="font-size:40px;margin-bottom:12px;">📡</div>
+    <div class="gps-title">Erro de GPS</div>
+    <div class="gps-sub">${msgs[err.code] || 'Erro desconhecido.'}</div>
+  `;
+}
+
+function updatePaceUI() {
+  const pace = state.currentPaceSec;
+  const target = state.targetPaceSec;
+  const tol = state.toleranceSec;
+
+  const $display = document.getElementById('pace-display');
+  const $badge   = document.getElementById('status-badge');
+  const $bg      = document.getElementById('run-bg');
+  const $arc     = document.getElementById('arc-fill');
+
+  $display.textContent = pace ? secToPaceStr(Math.round(pace)) : '—';
+
+  if (!pace) {
+    setRunState('wait', '—', $badge, $bg, $arc);
+    return;
+  }
+
+  const diff = pace - target; // positivo = mais lento, negativo = mais rápido
+
+  if (diff > tol) {
+    // Muito lento
+    setRunState('slow', 'MUITO LENTO', $badge, $bg, $arc);
+    triggerAlert('slow');
+  } else if (diff < -tol) {
+    // Muito rápido
+    setRunState('fast', 'MUITO RÁPIDO', $badge, $bg, $arc);
+    triggerAlert('fast');
+  } else {
+    // Na zona
+    setRunState('ok', 'NA ZONA ✓', $badge, $bg, $arc);
+    if (state.lastAlertState && state.lastAlertState !== 'ok') {
+      triggerAlert('ok');
+    }
+    state.lastAlertState = 'ok';
+  }
+
+  // Arc progress: pace within ±60s window → 0–100%
+  const maxDiff = 60;
+  const normalized = Math.max(0, Math.min(1, 1 - Math.abs(diff) / maxDiff));
+  const circumference = 628;
+  $arc.style.strokeDashoffset = circumference - (circumference * normalized);
+}
+
+function setRunState(s, label, $badge, $bg, $arc) {
+  ['ok','fast','slow','wait'].forEach(c => {
+    $badge.classList.remove(`state-${c}`);
+    $bg.classList.remove(`state-${c}`);
+  });
+  $badge.classList.add(`state-${s}`);
+  $bg.classList.add(`state-${s}`);
+  $badge.textContent = label;
+
+  const colors = { ok: '#00e5a0', fast: '#ffcc00', slow: '#ff4444', wait: '#444' };
+  $arc.style.stroke = colors[s] || '#444';
+}
+
+function triggerAlert(type) {
+  const now = Date.now();
+  if (type === state.lastAlertState) {
+    // Repetir alerta a cada 8s no máximo
+    if (now - state.lastAlertTime < 8000) return;
+  }
+
+  state.lastAlertState = type;
+  state.lastAlertTime = now;
+
+  if (state.alertSound) {
+    if (type === 'slow') alertSlow();
+    else if (type === 'fast') alertFast();
+    else if (type === 'ok') alertOk();
+  }
+
+  if (type === 'slow') vibrate([200, 100, 200]);
+  else if (type === 'fast') vibrate([100, 50, 100, 50, 100]);
+  else if (type === 'ok') vibrate([50]);
+}
+
+// ─── TIMER ───────────────────────────────────────────────────────────────────
+function updateTimer() {
+  const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+  const m = Math.floor(elapsed / 60);
+  const s = elapsed % 60;
+  document.getElementById('stat-time').textContent =
+    `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+// ─── STOP ────────────────────────────────────────────────────────────────────
+document.getElementById('btn-stop').addEventListener('click', stopTracking);
+
+function stopTracking() {
+  if (state.watchId !== null) {
+    navigator.geolocation.clearWatch(state.watchId);
+    state.watchId = null;
+  }
+  clearInterval(state.timerInterval);
+  paceBuffer.length = 0;
+  showScreen('config');
+
+  // Reset run UI for next time
+  document.getElementById('gps-waiting').style.display = 'flex';
+  document.getElementById('run-main').style.display = 'none';
+  document.getElementById('run-bottom').style.display = 'none';
+  document.getElementById('run-bg').className = 'run-bg state-wait';
+}
+
+// ─── SCREEN SWITCHER ─────────────────────────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(`screen-${name}`).classList.add('active');
+}
+
+// ─── WAKELOCK (evita tela apagar durante treino) ─────────────────────────────
+let wakeLock = null;
+
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen');
+    }
+  } catch(e) {}
+}
+
+document.getElementById('btn-start').addEventListener('click', requestWakeLock, { once: true });
+</script>
+</body>
+</html>
